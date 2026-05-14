@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.local
+.env.*
+*.log
+uploads/
+dist/
+build/
+auth-fb.js
+auth-google.js
