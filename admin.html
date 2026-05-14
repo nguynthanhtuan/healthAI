@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Hệ Thống - HealthAI Pro</title>
+    <!-- Nhúng Bootstrap 5 và FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { min-height: 100vh; background: #ffffff; border-right: 1px solid #e9ecef; }
+        .nav-link { color: #6c757d; font-weight: 500; border-radius: 8px; margin-bottom: 5px; transition: all 0.2s;}
+        .nav-link:hover { background-color: #f8f9fa; color: #0d6efd; }
+        .nav-link.active { background-color: #0d6efd; color: #ffffff; }
+        .bg-primary-light { background-color: rgba(13, 110, 253, 0.1); }
+        .bg-success-light { background-color: rgba(25, 135, 84, 0.1); }
+        .bg-warning-light { background-color: rgba(255, 193, 7, 0.1); }
+        .icon-shape { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+        .card { border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="d-flex">
+    <!-- KHU VỰC SIDEBAR (MENU TRÁI) -->
+    <div class="sidebar p-4" style="width: 260px;">
+        <h4 class="fw-bold mb-5 text-primary">
+            <i class="fas fa-heartbeat me-2"></i>Admin Panel
+        </h4>
+        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
+            <button class="nav-link active text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-dashboard">
+                <i class="fas fa-chart-pie me-3 w-20px"></i>Tổng quan
+            </button>
+            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-users">
+                <i class="fas fa-users me-3 w-20px"></i>Người dùng
+            </button>
+            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-history">
+                <i class="fas fa-comment-medical me-3 w-20px"></i>Lịch sử tư vấn
+            </button>
+            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-support">
+                <i class="fas fa-headset me-3 w-20px"></i>CSKH & Khiếu nại
+            </button>
+            <hr class="text-muted my-3">
+            <a href="app.html" class="nav-link text-start px-3 py-2 text-danger">
+                <i class="fas fa-sign-out-alt me-3 w-20px"></i>Về trang Web
+            </a>
+        </div>
+    </div>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <div class="flex-grow-1 p-5">
+        <div class="tab-content" id="v-pills-tabContent">
+            
+            <!-- TAB 1: THỐNG KÊ TỔNG QUAN -->
+<div class="tab-pane fade show active" id="tab-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0">Báo cáo hệ thống</h3>
+        <button class="btn btn-outline-primary btn-sm" onclick="loadStats()">
+            <i class="fas fa-sync-alt me-2"></i>Cập nhật
+        </button>
+    </div>
+
+    <!-- Hàng 1: Thẻ thông tin nhanh -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="text-primary bg-primary-subtle rounded p-3"><i class="fas fa-users fa-lg"></i></div>
+                    <span class="text-success small fw-bold">+12% <i class="fas fa-arrow-up"></i></span>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Tổng thành viên</div>
+                <h2 class="fw-bold mb-0" id="stat-users">0</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="text-success bg-success-subtle rounded p-3"><i class="fas fa-brain fa-lg"></i></div>
+                    <span class="text-primary small fw-bold">Live</span>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Lượt chẩn đoán AI</div>
+                <h2 class="fw-bold mb-0" id="stat-chats">0</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="text-warning bg-warning-subtle rounded p-3"><i class="fas fa-wallet fa-lg"></i></div>
+                    <span class="badge bg-warning-subtle text-warning py-2">Thanh toán tự động</span>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Doanh thu dự tính</div>
+                <h2 class="fw-bold mb-0 text-warning" id="stat-revenue">0đ</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hàng 2: Chi tiết gói & Hoạt động gần đây -->
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <h6 class="fw-bold mb-4"><i class="fas fa-chart-pie me-2"></i>Phân loại người dùng</h6>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span>Premium</span><span id="text-premium">0</span></div>
+                    <div class="progress" style="height: 6px;"><div class="progress-bar bg-warning" id="bar-premium" style="width: 0%"></div></div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span>Pro</span><span id="text-pro">0</span></div>
+                    <div class="progress" style="height: 6px;"><div class="progress-bar bg-primary" id="bar-pro" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between small mb-1"><span>Miễn phí</span><span id="text-free">0</span></div>
+                    <div class="progress" style="height: 6px;"><div class="progress-bar bg-secondary" id="bar-free" style="width: 0%"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <h6 class="fw-bold mb-4"><i class="fas fa-history me-2"></i>Yêu cầu CSKH mới nhất</h6>
+                <div id="recent-tickets-list" class="small">
+                    <!-- Data load here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- TAB 2: QUẢN LÝ NGƯỜI DÙNG -->
+            <div class="tab-pane fade" id="tab-users">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold mb-0">Danh sách tài khoản</h3>
+                    <div class="input-group" style="width: 300px;">
+                        <input type="text" class="form-control" placeholder="Tìm kiếm email...">
+                        <button class="btn btn-primary"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                
+                <div class="card border-0 shadow-sm overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Họ và tên</th>
+                                    <th>Email</th>
+                                    <th>Gói Dịch Vụ</th>
+                                    <th>Trạng Thái</th>
+                                    <th class="text-end pe-4">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body">
+                                <!-- Dữ liệu mẫu (Giao diện tối giản, không màu nền cho trạng thái) -->
+                                <tr>
+                                    <td class="ps-4 fw-bold">Nguyễn Thanh Tuấn</td>
+                                    <td class="text-muted">tuan@gmail.com</td>
+                                    <td class="fw-bold text-primary">Gói Pro</td>
+                                    <td class="fw-bold text-success">
+                                        <i class="fas fa-circle me-2" style="font-size: 8px;"></i>Hoạt động
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button class="btn btn-sm text-danger" title="Khóa tài khoản"><i class="fas fa-ban"></i></button>
+                                        <button class="btn btn-sm text-primary" title="Chỉnh sửa"><i class="fas fa-edit"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-bold">Trần Thị B</td>
+                                    <td class="text-muted">thib@dnc.edu.vn</td>
+                                    <td class="fw-bold text-secondary">Miễn phí</td>
+                                    <td class="fw-bold text-danger">
+                                        <i class="fas fa-circle me-2" style="font-size: 8px;"></i>Đã khóa
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button class="btn btn-sm text-success" title="Mở khóa"><i class="fas fa-unlock"></i></button>
+                                        <button class="btn btn-sm text-primary" title="Chỉnh sửa"><i class="fas fa-edit"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: LỊCH SỬ CHẨN ĐOÁN -->
+            <div class="tab-pane fade" id="tab-history">
+                <h3 class="fw-bold mb-4">Nhật ký AI Y tế</h3>
+                <div class="card border-0 shadow-sm p-4 text-center text-muted">
+                    <i class="fas fa-database fa-3x mb-3 text-light"></i>
+                    <p>Khu vực này sẽ hiển thị toàn bộ lịch sử hỏi bệnh để Admin kiểm soát chất lượng câu trả lời của AI.</p>
+                </div>
+            </div>
+            <!-- TAB 4: CSKH & KHIẾU NẠI -->
+            <div class="tab-pane fade" id="tab-support">
+                <h3 class="fw-bold mb-4">Danh sách Yêu cầu Hỗ trợ</h3>
+                <div class="card border-0 shadow-sm overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Email khách hàng</th>
+                                    <th>Phân loại</th>
+                                    <th style="max-width: 250px;">Nội dung</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end pe-4">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ticket-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thư viện JS của Bootstrap để chạy các Tab chuyển trang -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_URL = 'http://localhost:3000/api';
+
+    // 1. Hàm tải thống kê các con số
+    async function loadStats() {
+    try {
+        const res = await fetch(`${API_URL}/admin/stats`);
+        const data = await res.json();
+        
+        // Chỉ số chính
+        document.getElementById('stat-users').innerText = data.totalUsers || 0;
+        document.getElementById('stat-chats').innerText = data.totalChats || 0;
+        document.getElementById('stat-revenue').innerText = data.revenue || '0đ';
+
+        // Xử lý Progress Bars
+        const total = data.totalUsers || 1;
+        const updateBar = (id, textId, count) => {
+            document.getElementById(id).style.width = ((count / total) * 100) + '%';
+            document.getElementById(textId).innerText = count;
+        };
+
+        updateBar('bar-premium', 'text-premium', data.countPremium || 0);
+        updateBar('bar-pro', 'text-pro', data.countPro || 0);
+        updateBar('bar-free', 'text-free', data.countFree || 0);
+
+        loadRecentTickets();
+    } catch (error) { console.error("Lỗi:", error); }
+}
+
+async function loadRecentTickets() {
+    try {
+        const res = await fetch(`${API_URL}/admin/tickets`);
+        const tickets = await res.json();
+        let html = '';
+        tickets.slice(0, 4).forEach(t => {
+            html += `
+            <div class="d-flex align-items-center mb-3 pb-2 border-bottom border-light-subtle">
+                <div class="bg-light rounded p-2 me-3"><i class="fas fa-user-clock text-muted"></i></div>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">${t.email}</div>
+                    <div class="text-muted truncate-1" style="max-width: 300px">${t.description}</div>
+                </div>
+                <span class="badge ${t.status === 'pending' ? 'text-warning' : 'text-success'}">${t.status}</span>
+            </div>`;
+        });
+        document.getElementById('recent-tickets-list').innerHTML = html || 'Chưa có hoạt động.';
+    } catch (e) { console.error(e); }
+}
+function getTierClass(tier) {
+    if (tier === 'Pro') return 'text-primary';
+    if (tier === 'Premium') return 'text-warning';
+    return 'text-dark';
+}
+    // 2. Hàm tải danh sách người dùng
+    async function loadUsers() {
+    try {
+        const res = await fetch(`${API_URL}/admin/users`);
+        const users = await res.json();
+        let html = '';
+        
+        users.forEach(user => {
+            const isBanned = (user.status === 'banned');
+            
+            // Tạo ô chọn gói dịch vụ
+            let tierSelect = `
+                <select class="form-select form-select-sm fw-bold border-0 bg-light" 
+                        style="width: 120px;" 
+                        onchange="updateTier(${user.id}, this)">
+                    <option value="Free" ${user.tier === 'Free' ? 'selected' : ''}>Free</option>
+                    <option value="Pro" ${user.tier === 'Pro' ? 'selected' : ''} class="text-primary">Pro</option>
+                    <option value="Premium" ${user.tier === 'Premium' ? 'selected' : ''} class="text-warning">Premium</option>
+                </select>
+            `;
+
+            let statusHtml = isBanned 
+                ? `<td class="fw-bold text-danger"><i class="fas fa-circle me-2" style="font-size: 8px;"></i>Đã khóa</td>`
+                : `<td class="fw-bold text-success"><i class="fas fa-circle me-2" style="font-size: 8px;"></i>Hoạt động</td>`;
+
+            let actionBtn = isBanned
+                ? `<button class="btn btn-sm text-success" title="Mở khóa" onclick="toggleStatus(${user.id}, 'active')"><i class="fas fa-unlock"></i></button>`
+                : `<button class="btn btn-sm text-danger" title="Khóa tài khoản" onclick="toggleStatus(${user.id}, 'banned')"><i class="fas fa-ban"></i></button>`;
+
+            html += `
+            <tr>
+                <td class="ps-4 fw-bold">${user.full_name || 'Chưa cập nhật'}</td>
+                <td class="text-muted">${user.email}</td>
+                <td>${tierSelect}</td> 
+                ${statusHtml}
+                <td class="text-end pe-4">${actionBtn}</td>
+            </tr>`;
+        });
+        document.getElementById('user-table-body').innerHTML = html;
+    } catch (error) { console.error("Lỗi tải người dùng:", error); }
+}
+
+    // 3. Hàm tải danh sách khiếu nại (CSKH)
+    async function loadTickets() {
+        try {
+            const res = await fetch(`${API_URL}/admin/tickets`);
+            const tickets = await res.json();
+            let html = '';
+            
+            if (tickets.length === 0) {
+                html = '<tr><td colspan="5" class="text-center p-4 text-muted">Chưa có yêu cầu hỗ trợ nào.</td></tr>';
+            } else {
+                tickets.forEach(t => {
+                    let typeName = t.issue_type === 'locked' ? 'Mở khóa' : (t.issue_type === 'upgrade' ? 'Nâng cấp' : 'Khác');
+                    let statusHtml = t.status === 'pending' 
+                        ? `<span class="fw-bold text-warning"><i class="fas fa-circle me-1" style="font-size:8px;"></i>Chờ xử lý</span>`
+                        : `<span class="fw-bold text-success"><i class="fas fa-circle me-1" style="font-size:8px;"></i>Đã xong</span>`;
+                    
+                    let actionBtn = t.status === 'pending'
+                        ? `<button class="btn btn-sm btn-outline-success" onclick="resolveTicket(${t.id})"><i class="fas fa-check me-1"></i>Xử lý xong</button>`
+                        : `<button class="btn btn-sm btn-light text-muted" disabled><i class="fas fa-check-double me-1"></i>Hoàn tất</button>`;
+
+                    html += `
+                    <tr>
+                        <td class="ps-4 fw-bold text-dark">${t.email}</td>
+                        <td class="text-primary fw-bold">${typeName}</td>
+                        <td class="text-muted small text-truncate" style="max-width: 250px;" title="${t.description}">${t.description}</td>
+                        <td>${statusHtml}</td>
+                        <td class="text-end pe-4">${actionBtn}</td>
+                    </tr>`;
+                });
+            }
+            document.getElementById('ticket-table-body').innerHTML = html;
+        } catch (error) { console.error("Lỗi tải ticket:", error); }
+    }
+
+    // 4. Các hàm xử lý hành động (Khóa/Mở khóa/Giải quyết ticket)
+    async function toggleStatus(userId, newStatus) {
+        if (!confirm(newStatus === 'banned' ? "Khóa tài khoản này?" : "Mở khóa tài khoản này?")) return;
+        const res = await fetch(`${API_URL}/admin/users/${userId}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+        if (res.ok) loadUsers();
+    }
+
+    async function resolveTicket(id) {
+        if (!confirm("Xác nhận đã xử lý xong khiếu nại này?")) return;
+        await fetch(`${API_URL}/admin/tickets/${id}/resolve`, { method: 'PUT' });
+        loadTickets();
+    }
+
+    // 5. KHỞI CHẠY HỆ THỐNG
+    window.onload = () => {
+        loadStats();
+        loadUsers();
+        loadTickets(); // <-- QUAN TRỌNG: Gọi hàm này để dữ liệu hiện lên MySQL
+    };
+
+    // Tự động tải lại dữ liệu khi người dùng bấm chuyển Tab để tránh bị lag dữ liệu cũ
+    document.querySelectorAll('button[data-bs-toggle="pill"]').forEach(btn => {
+        btn.addEventListener('shown.bs.tab', (e) => {
+            const target = e.target.getAttribute('data-bs-target');
+            if (target === '#tab-users') loadUsers();
+            if (target === '#tab-support') loadTickets();
+            if (target === '#tab-dashboard') loadStats();
+        });
+    });
+
+async function updateTier(userId, element) {
+    const selectedValue = element.value; // Lấy giá trị từ thẻ được truyền vào
+    
+    try {
+        const res = await fetch(`http://localhost:3000/api/admin/users/${userId}/tier`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tier: selectedValue }) 
+        });
+        
+        if (res.ok) {
+            // CẬP NHẬT MÀU SẮC BÊN NGOÀI BẢNG[cite: 6]
+            element.classList.remove('text-primary', 'text-warning', 'text-dark');
+            element.classList.add(getTierClass(selectedValue));
+            console.log("Cập nhật thành công!");
+        } else {
+            const result = await res.json();
+            alert("Lỗi: " + result.error);
+        }
+    } catch (error) {
+        console.error("Lỗi kết nối:", error);
+    }
+}
+
+</script>
+</body>
+</html>

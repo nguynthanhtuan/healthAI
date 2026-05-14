@@ -1,0 +1,7 @@
+{
+    "CodeGPT.apiKey": "OpenAI",
+    "liveServer.settings.host": "localhost",
+    "liveServer.settings.useLocalIp": false,
+    "liveServer.settings.file": "index.html",
+    "liveServer.settings.root": "/"
+}

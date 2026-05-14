@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthCare AI Pro - DNC Platform</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d6efd">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/vi_VN/sdk.js"></script>
+
+    <script src="auth-google.js"></script>
+    <script src="auth-fb.js"></script>
+
+    <style>
+        :root { 
+            --dnc-blue: #0062ff;
+            --glass: rgba(255, 255, 255, 0.85);
+            --sidebar-bg: rgba(248, 249, 250, 0.95);
+        }
+
+        body { 
+            font-family: 'Lexend', sans-serif; 
+            background: url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; height: 100vh; display: flex; overflow: hidden; margin: 0;
+        }
+
+        /* SIDEBAR CHUẨN SAAS */
+        .sidebar {
+            width: 300px; background: var(--sidebar-bg); backdrop-filter: blur(25px);
+            border-right: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; padding: 25px; z-index: 100;
+        }
+
+        .btn-new-chat { background: white; border: 1px solid #ddd; border-radius: 12px; padding: 12px; font-weight: 600; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .btn-new-chat:hover { border-color: var(--dnc-blue); color: var(--dnc-blue); transform: translateY(-2px); }
+
+        .history-list { flex: 1; overflow-y: auto; margin: 20px 0; }
+        .history-item { padding: 12px 15px; border-radius: 12px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; margin-bottom: 8px; border: 1px solid transparent; }
+        .history-item:hover { background: white; border-color: #eee; color: var(--dnc-blue); box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+
+        /* AUTH GÓC TRÁI DƯỚI */
+        .auth-footer { padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.08); }
+        .user-chip { padding: 12px; border-radius: 15px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
+        .user-chip:hover { background: rgba(0, 98, 255, 0.05); }
+
+        /* MAIN CONTENT AREA */
+        .main-content { flex: 1; background: var(--glass); backdrop-filter: blur(15px); display: flex; flex-direction: column; position: relative; }
+
+        /* WELCOME SCREEN */
+        #welcome-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+        .feature-card { background: white; border: 1px solid #f0f0f0; border-radius: 22px; padding: 30px 20px; cursor: pointer; transition: 0.3s; height: 100%; box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
+        .feature-card:hover { transform: translateY(-10px); border-color: var(--dnc-blue); box-shadow: 0 15px 35px rgba(0,0,0,0.08); }
+
+        /* CHAT SCREEN */
+        #chat-screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+        #chat-messages { flex: 1; overflow-y: auto; padding: 40px 15%; scroll-behavior: smooth; }
+        .msg { max-width: 80%; margin-bottom: 25px; padding: 16px 24px; border-radius: 20px; font-size: 0.95rem; line-height: 1.6; }
+        .msg.bot { align-self: flex-start; background: white; border-bottom-left-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .msg.user { align-self: flex-end; background: var(--dnc-blue); color: white; border-bottom-right-radius: 4px; box-shadow: 0 8px 20px rgba(0, 98, 255, 0.15); }
+
+        /* INPUT AREA */
+        .input-wrapper { padding: 20px 15% 40px; }
+        .input-box { background: #f0f2f5; border-radius: 35px; padding: 8px 25px; display: flex; align-items: center; border: 2px solid transparent; transition: 0.3s; }
+        .input-box:focus-within { background: white; border-color: var(--dnc-blue); box-shadow: 0 0 0 5px rgba(0, 98, 255, 0.1); }
+        .input-box input { border: none; background: transparent; flex: 1; outline: none; padding: 10px 0; }
+
+        /* SOCIAL BUTTONS */
+        .btn-social { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #eee; background: white; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 600; margin-bottom: 15px; transition: 0.3s; }
+        .btn-social:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .btn-google i { color: #db4437; }
+        .btn-fb { background: #1877F2; color: white; border: none; }
+
+        @media (max-width: 991px) { .sidebar { display: none; } #chat-messages, .input-wrapper { padding-left: 5%; padding-right: 5%; } }
+        .history-item { 
+    display: flex !important; /* Ép các phần tử con nằm trên 1 hàng */
+    align-items: center; 
+    justify-content: space-between; 
+    padding: 10px 15px;
+    gap: 10px; /* Tạo khoảng cách giữa chữ và nút ba chấm */
+}
+
+.history-item .flex-grow-1 {
+    min-width: 0; /* QUAN TRỌNG: Để text-truncate (dấu ...) hoạt động trong flex */
+}
+
+.history-item .fw-bold {
+    white-space: nowrap; /* Không cho xuống dòng */
+    overflow: hidden; /* Ẩn phần dư thừa */
+    text-overflow: ellipsis; /* Hiện dấu ... nếu tiêu đề quá dài */
+}
+
+/* Container cho Popup */
+.user-popup {
+    position: absolute;
+    bottom: 85px; /* Nằm phía trên user-chip */
+    left: 15px;
+    width: 260px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    display: none; /* Mặc định ẩn */
+    z-index: 1000;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.user-popup.active { display: block; animation: fadeInUp 0.2s ease-out; }
+
+/* Các mục trong Menu */
+.popup-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #333;
+    transition: 0.2s;
+}
+
+.popup-item:hover { background: #f4f4f4; }
+.popup-item i { width: 16px; color: #666; }
+.popup-item.text-danger { color: #dc3545; }
+.popup-item.text-danger i { color: #dc3545; }
+
+/* Ngăn cách các phần */
+.popup-divider { height: 1px; background: #eee; margin: 4px 0; }
+/* GIAO DIỆN MENU DẤU CỘNG GIỐNG GEMINI */
+.custom-drop-menu {
+    background-color: #1e1e1e !important;
+    min-width: 220px;
+}
+.custom-drop-item {
+    transition: 0.2s;
+    font-size: 0.9rem;
+}
+.custom-drop-item:hover {
+    background-color: #333333 !important;
+    color: #ffffff !important;
+}
+.custom-drop-item i {
+    width: 20px;
+    text-align: center;
+}
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <a href="index.html" class="d-flex align-items-center mb-4 text-decoration-none text-dark" style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+    <div class="bg-primary text-white p-2 rounded-3 me-2"><i class="fas fa-heartbeat"></i></div>
+    <h5 class="fw-bold mb-0">HealthAI Pro</h5>
+</a>
+
+        <button class="btn btn-new-chat w-100 shadow-sm" onclick="startNewChat()">
+            <i class="fas fa-plus me-2"></i> Cuộc hội thoại mới
+        </button>
+
+        <div class="history-list">
+            <p class="text-muted small fw-bold text-uppercase mb-3" style="font-size: 10px; letter-spacing: 1px;">Lịch sử tư vấn</p>
+            <div id="history-render"></div>
+        </div>
+        
+        <div id="user-popup" class="user-popup">
+    <div class="p-3 border-bottom bg-light">
+        <div class="fw-bold small text-truncate" id="popup-name">Tuấn Nguyễn</div>
+        <div id="user-tier" class="text-primary fw-bold" style="font-size: 10px;">Free Member</div>
+    </div>
+    <div class="popup-item" onclick="openSettings()"><i class="fas fa-cog"></i> Cài đặt</div>
+    <div class="popup-item" onclick="openCustomization()"><i class="fas fa-paint-brush"></i> Cá nhân hóa</div>
+    <div class="popup-divider"></div>
+    <div class="popup-item" onclick="window.location.href='support.html'">
+        <i class="fas fa-question-circle"></i> Trợ giúp
+    </div>
+    <div class="popup-item text-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+</div>
+
+        <div class="auth-footer" id="auth-section"></div>
+    </div>
+
+    <div class="main-content">
+        <div id="welcome-screen" class="animate__animated animate__fadeIn">
+            <img src="https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=200&auto=format&fit=crop" 
+                 style="width:130px; height:130px; border-radius:50%; border:4px solid white; box-shadow:0 10px 30px rgba(0,0,0,0.1); margin-bottom:25px;">
+            <h2 class="fw-bold mb-1">Chào mừng bạn đến với HealthCare AI</h2>
+            <p class="text-muted mb-5">Hệ thống trợ lý ảo chuyên sâu cho sinh viên DNC</p>
+
+            <div class="container" style="max-width: 900px;">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="feature-card" onclick="startNewChat('Chẩn đoán bệnh')">
+                            <i class="fas fa-stethoscope text-primary fs-3 mb-3"></i>
+                            <h6 class="fw-bold">Chẩn đoán bệnh</h6>
+                            <p class="small text-muted mb-0">Phân tích tình trạng dựa trên triệu chứng.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card" onclick="startNewChat('Lời khuyên y tế')">
+                            <i class="fas fa-hand-holding-heart text-danger fs-3 mb-3"></i>
+                            <h6 class="fw-bold">Lời khuyên</h6>
+                            <p class="small text-muted mb-0">Nhận giải pháp chăm sóc sức khỏe tức thì.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card" onclick="startNewChat('Tra cứu lịch sử')">
+                            <i class="fas fa-history text-success fs-3 mb-3"></i>
+                            <h6 class="fw-bold">Thông minh</h6>
+                            <p class="small text-muted mb-0">Lưu trữ kết quả chẩn đoán an toàn.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="chat-screen">
+            <div id="chat-messages" class="d-flex flex-column"></div>
+            <div class="input-wrapper">
+                <div id="image-preview-container" class="d-none bg-white border shadow-sm rounded-3 p-2 mb-2 position-relative" style="width: fit-content; border: 2px dashed var(--dnc-blue) !important;">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-1 bg-light shadow-sm" style="font-size: 10px; z-index: 10;" onclick="removePreview()"></button>
+            <img id="image-preview-img" src="" class="img-fluid rounded" style="max-height: 80px;">
+        </div>
+            <div class="input-box shadow-sm dropup"> 
+                
+                <button id="btn-upload-menu" class="btn btn-light rounded-circle text-muted me-2 border-0" data-bs-toggle="dropdown" aria-expanded="false" title="Thêm công cụ">
+                    <i class="fas fa-plus"></i>
+                </button>
+                
+                <ul class="dropdown-menu border-0 shadow-lg rounded-4 p-2 mb-2 custom-drop-menu">
+                    <li><a class="dropdown-item text-light rounded-3 py-2 mb-1 custom-drop-item" href="javascript:void(0)" onclick="document.getElementById('image-upload').click()">
+                        <i class="fas fa-upload me-3 text-secondary"></i>Tải tệp lên
+                    </a></li>
+                    <li><a class="dropdown-item text-light rounded-3 py-2 mb-1 custom-drop-item" href="javascript:void(0)" onclick="alert('Tính năng đang phát triển!')">
+                        <i class="fab fa-google-drive me-3 text-secondary"></i>Thêm từ Drive
+                    </a></li>
+                    <li><a class="dropdown-item text-light rounded-3 py-2 mb-1 custom-drop-item" href="javascript:void(0)" onclick="document.getElementById('image-upload').click()">
+                        <i class="fas fa-image me-3 text-secondary"></i>Ảnh
+                    </a></li>
+                    <li><hr class="dropdown-divider border-secondary my-1"></li>
+                    <li><a class="dropdown-item text-light rounded-3 py-2 custom-drop-item" href="javascript:void(0)" onclick="alert('Tính năng đang phát triển!')">
+                        <i class="fas fa-code me-3 text-secondary"></i>Nhập mã
+                    </a></li>
+                </ul>
+
+                <input type="file" id="image-upload" accept="image/*" style="display: none;" onchange="uploadImage(event)">
+                
+                <input type="text" id="user-input" placeholder="Ví dụ: Tôi bị đau đầu và chóng mặt..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="btn btn-light rounded-circle ms-2 shadow-sm text-secondary" id="btn-mic" onclick="startVoiceRecognition()" title="mic">
+    <i class="fas fa-microphone"></i>
+</button>
+                <button class="btn btn-primary rounded-circle ms-2 shadow-sm" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg p-4">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <h4 class="fw-bold mb-4">Đăng nhập DNC Health</h4>
+                    
+                    <button class="btn-social btn-google" onclick="loginWithGoogle()">
+                        <i class="fab fa-google"></i> Tiếp tục với Google (Gmail)
+                    </button>
+
+                    <button class="btn-social btn-fb" onclick="loginWithFB()">
+                        <i class="fab fa-facebook-f"></i> Tiếp tục với Facebook
+                    </button>
+
+                    <div class="text-muted mt-3" style="font-size: 11px;">
+                        Bằng cách đăng nhập, bạn đồng ý với chính sách bảo mật của DNC AI.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- // MODAL TÙY CHỈNH HỒ SƠ VÀ CÀI ĐẶT ỨNG DỤNG -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold"><i class="fas fa-user-cog me-2 text-primary"></i>Tùy chỉnh tài khoản</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row">
+                    <div class="col-md-6 border-end">
+                        <h6 class="fw-bold mb-3 text-uppercase small">Thông tin cá nhân</h6>
+                        <div class="mb-3">
+                            <label class="small text-muted">Họ và tên</label>
+                            <input type="text" id="edit-fullname" class="form-control rounded-3" placeholder="Nhập họ tên...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="small text-muted">Email (Không thể đổi)</label>
+                            <input type="text" id="edit-email" class="form-control rounded-3 bg-light" readonly>
+                        </div>
+                        <button class="btn btn-primary w-100 rounded-3 shadow-sm mt-2" onclick="saveProfile()">
+                            <i class="fas fa-save me-2"></i>Lưu thay đổi
+                        </button>
+                    </div>
+                    <div class="col-md-6 ps-md-4">
+                        <h6 class="fw-bold mb-3 text-uppercase small">Cài đặt ứng dụng</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <div class="fw-bold small">Chế độ tối (Dark Mode)</div>
+                                <div class="text-muted" style="font-size: 11px;">Giảm mỏi mắt khi sử dụng ban đêm</div>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small">Âm thanh AI</div>
+                                <div class="text-muted" style="font-size: 11px;">Phát âm thanh khi AI trả lời</div>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" checked>
+                            </div>
+                        </div>
+                        <hr>
+                        <button class="btn btn-outline-danger btn-sm w-100 border-0" onclick="logout()">
+                            <i class="fas fa-power-off me-2"></i>Đăng xuất tài khoản
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- // MODAL CÀI ĐẶT CHUNG VỚI NHIỀU TAB -->
+<div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-body p-0">
+                <div class="d-flex" style="min-height: 500px;">
+                    
+                    <div class="settings-sidebar bg-light p-3" style="width: 250px; border-right: 1px solid #eee;">
+                        <h5 class="fw-bold px-3 mb-4">Cài đặt</h5>
+                        <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                            <button class="nav-link mb-2 text-start" id="tab-general-btn" data-bs-toggle="pill" data-bs-target="#content-general" type="button" role="tab">
+                                <i class="fas fa-cog me-3"></i>Chung
+                            </button>
+                            <button class="nav-link active mb-2 text-start" id="tab-profile-btn" data-bs-toggle="pill" data-bs-target="#content-profile" type="button" role="tab">
+                                <i class="fas fa-user-circle me-3"></i>Hồ sơ
+                            </button>
+                            <button class="nav-link mb-2 text-start" id="tab-personalize-btn" data-bs-toggle="pill" data-bs-target="#content-personalize" type="button" role="tab">
+                                <i class="fas fa-paint-brush me-3"></i>Cá nhân hóa
+                            </button>
+                            <button class="nav-link mb-2 text-start" id="tab-medical-btn" data-bs-toggle="pill" data-bs-target="#content-medical" type="button" role="tab">
+                                <i class="fas fa-file-medical me-3"></i>Hồ sơ y tế
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1 p-4 bg-white position-relative">
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+                        
+                        <div class="tab-content" id="v-pills-tabContent">
+                            
+                            <div class="tab-pane fade show active" id="content-profile" role="tabpanel">
+                                <h6 class="fw-bold mb-4 pb-2 border-bottom">Thông tin tài khoản</h6>
+                                <div class="mb-3">
+                                    <label class="small text-muted fw-bold mb-1">Họ và tên hiển thị</label>
+                                    <input type="text" id="edit-fullname" class="form-control py-2">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted fw-bold mb-1">Email đăng ký</label>
+                                    <input type="text" id="edit-email" class="form-control bg-light py-2" readonly>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="small text-muted fw-bold d-block mb-1">Gói hiện tại</label>
+                                    <span id="display-tier" class="badge bg-primary px-3 py-2 rounded-pill">Free Member</span>
+                                </div>
+                                <button class="btn btn-primary px-4 py-2 rounded-3 fw-bold" onclick="saveProfile()">Lưu thay đổi</button>
+                            </div>
+
+                            <div class="tab-pane fade" id="content-general" role="tabpanel">
+                                <h6 class="fw-bold mb-4 pb-2 border-bottom">Gói tài khoản & Nâng cấp</h6>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm rounded-3 bg-light">
+                                            <div class="card-body text-center p-3">
+                                                <div class="small fw-bold text-muted text-uppercase mb-2" style="font-size: 9px;">Miễn phí</div>
+                                                <h4 class="fw-bold mb-0">0đ</h4>
+                                                <div class="text-muted mb-3" style="font-size: 10px;">3 lượt hỏi/vĩnh viễn</div>
+                                                <button class="btn btn-sm btn-outline-secondary w-100 rounded-pill disabled" style="font-size: 11px;">Đang dùng</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-primary shadow-sm rounded-3 position-relative">
+                                            <div class="card-body text-center p-3">
+                                                <div class="small fw-bold text-primary text-uppercase mb-2" style="font-size: 9px;">Gói Pro</div>
+                                                <h4 class="fw-bold mb-0 text-primary">9k</h4>
+                                                <div class="text-muted mb-3" style="font-size: 10px;">Không giới hạn lượt hỏi</div>
+                                                <button class="btn btn-sm btn-primary w-100 rounded-pill shadow-sm" style="font-size: 11px;" onclick="upgradeTier('Pro')">Mua ngay</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-warning shadow-sm rounded-3">
+                                            <div class="card-body text-center p-3">
+                                                <div class="small fw-bold text-warning text-uppercase mb-2" style="font-size: 9px;">Premium</div>
+                                                <h4 class="fw-bold mb-0 text-warning">19k</h4>
+                                                <div class="text-muted mb-3" style="font-size: 10px;">Ưu tiên AI phản hồi</div>
+                                                <button class="btn btn-sm btn-warning w-100 text-white rounded-pill shadow-sm" style="font-size: 11px;" onclick="upgradeTier('Premium')">Mua ngay</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <h6 class="fw-bold mb-3 small">Quản lý dữ liệu</h6>
+                                <div class="p-3 bg-danger bg-opacity-10 rounded-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold small text-danger">Xóa tất cả lịch sử chat</div>
+                                        <div class="text-muted" style="font-size: 10px;">Hành động này không thể hoàn tác</div>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm px-3" onclick="clearAllHistory()">Xóa sạch</button>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="content-personalize" role="tabpanel">
+    <h6 class="fw-bold mb-4 pb-2 border-bottom">Giao diện & Âm thanh</h6>
+    
+    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+        <span>Chế độ tối (Dark Mode)</span>
+        <div class="form-check form-switch">
+            <input class="form-check-input scale-150" type="checkbox" id="dark-mode-switch" onchange="toggleDarkMode()">
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <div>
+            <span class="d-block fw-bold">Giọng đọc AI</span>
+            <small class="text-muted" style="font-size: 11px;">Tự động đọc kết quả chẩn đoán</small>
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input scale-150" type="checkbox" id="voice-toggle-switch" onchange="toggleVoiceSetting()" checked>
+        </div>
+    </div>
+</div>
+
+                            <div class="tab-pane fade" id="content-medical" role="tabpanel">
+                            <h6 class="fw-bold mb-4 pb-2 border-bottom">Chỉ số sức khỏe & Tiền sử</h6>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="small text-muted fw-bold mb-1">Nhóm máu</label>
+                                    <select id="med-blood" class="form-select py-2">
+                                        <option value="">Chọn...</option>
+                                        <option value="A">A</option><option value="B">B</option>
+                                        <option value="O">O</option><option value="AB">AB</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small text-muted fw-bold mb-1">Chiều cao (cm)</label>
+                                    <input type="number" id="med-height" class="form-control py-2" placeholder="Ví dụ: 170">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small text-muted fw-bold mb-1">Cân nặng (kg)</label>
+                                    <input type="number" id="med-weight" class="form-control py-2" placeholder="Ví dụ: 65">
+                                </div>
+                            </div>
+
+    <!-- BẢNG ĐÁNH GIÁ CHỈ SỐ BMI TỰ ĐỘNG NẰM Ở ĐÂY -->
+                                    <div class="col-12 mt-2 mb-4" id="bmi-display-container" style="display: none;">
+                                        <div class="p-3 bg-light rounded-3 border-start border-4 shadow-sm" id="bmi-card">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="small text-muted fw-bold text-uppercase">Chỉ số BMI (Thể trạng)</span>
+                                                    <h3 class="fw-bold mb-0" id="bmi-value">0.0</h3>
+                                                </div>
+                                                <div class="text-end">
+                                                    <span class="badge px-3 py-2 fs-6" id="bmi-status">Chưa rõ</span>
+                                                    <div class="small fw-bold mt-2" style="font-size: 11px;" id="bmi-advice">Đang phân tích...</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="small text-muted fw-bold mb-1">Dị ứng thuốc (Rất quan trọng)</label>
+                                        <textarea id="med-allergies" class="form-control" rows="2" placeholder="Ví dụ: Paracetamol, Penicillin..."></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="small text-muted fw-bold mb-1">Tiền sử bệnh lý</label>
+                                        <textarea id="med-history" class="form-control" rows="2" placeholder="Ví dụ: Đau dạ dày, Huyết áp thấp..."></textarea>
+                                    </div>
+                                    
+                                    <button class="btn btn-primary px-4 py-2 rounded-3 fw-bold w-100" onclick="saveMedicalProfile()">
+                                        <i class="fas fa-heartbeat me-2"></i>Cập nhật hồ sơ bệnh án
+                                    </button>
+                                </div>
+                            </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="upgradeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <h4 class="fw-bold mb-2">Nâng cấp trải nghiệm HealthAI</h4>
+                <p class="text-muted small mb-4">Chọn gói phù hợp để nhận hỗ trợ y tế tốt nhất từ DNC</p>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 bg-light rounded-4 p-2">
+                            <div class="card-body">
+                                <div class="text-muted small fw-bold mb-2">FREE</div>
+                                <h3 class="fw-bold">0đ</h3>
+                                <ul class="list-unstyled small text-start my-3" style="font-size: 11px;">
+                                    <li><i class="fas fa-check text-success me-2"></i>3 lượt hỏi tư vấn</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Chẩn đoán AI cơ bản</li>
+                                </ul>
+                                <button class="btn btn-sm btn-outline-secondary w-100 rounded-pill disabled">Gói hiện tại</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card h-100 border-primary rounded-4 p-2 shadow-sm position-relative">
+                            <span class="badge bg-primary position-absolute top-0 start-50 translate-middle rounded-pill px-3">PHỔ BIẾN</span>
+                            <div class="card-body">
+                                <div class="text-primary small fw-bold mb-2">PRO</div>
+                                <h3 class="fw-bold text-primary">9k<span class="fs-6 text-muted">/tháng</span></h3>
+                                <ul class="list-unstyled small text-start my-3" style="font-size: 11px;">
+                                    <li><i class="fas fa-check text-primary me-2"></i>Không giới hạn lượt hỏi</li>
+                                    <li><i class="fas fa-check text-primary me-2"></i>Gợi ý thuốc chi tiết</li>
+                                    <li><i class="fas fa-check text-primary me-2"></i>Ưu tiên tốc độ AI</li>
+                                </ul>
+                                <button class="btn btn-sm btn-primary w-100 rounded-pill" onclick="upgradeTier('Pro')">Nâng cấp ngay</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card h-100 border-warning rounded-4 p-2 shadow-sm">
+                            <div class="card-body">
+                                <div class="text-warning small fw-bold mb-2">PREMIUM</div>
+                                <h3 class="fw-bold text-warning">19k<span class="fs-6 text-muted">/tháng</span></h3>
+                                <ul class="list-unstyled small text-start my-3" style="font-size: 11px;">
+                                    <li><i class="fas fa-check text-warning me-2"></i>Tất cả tính năng PRO</li>
+                                    <li><i class="fas fa-check text-warning me-2"></i>Tư vấn trực tiếp bác sĩ</li>
+                                    <li><i class="fas fa-check text-warning me-2"></i>Quà tặng từ DNC</li>
+                                </ul>
+                                <button class="btn btn-sm btn-warning w-100 text-white rounded-pill" onclick="upgradeTier('Premium')">Chọn Premium</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+<div class="modal fade" id="paymentMethodModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="fw-bold mb-0 text-center w-100">Chọn cổng thanh toán</h6>
+                <button type="button" class="btn-close position-absolute end-0 me-3" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <span class="badge bg-light text-primary border border-primary-subtle px-3 py-2" id="pay-tier-display">Gói Pro - 9,000đ</span>
+                </div>
+                
+                <button class="btn btn-outline-primary w-100 mb-3 rounded-3 py-2 d-flex align-items-center fw-bold" onclick="processPayment('payos')">
+                    <i class="fas fa-qrcode me-3 fs-5"></i> Chuyển khoản VietQR
+                </button>
+                
+                <button class="btn w-100 mb-3 rounded-3 py-2 d-flex align-items-center text-white fw-bold" style="background-color: #A50064;" onclick="processPayment('momo')">
+                    <i class="fas fa-wallet me-3 fs-5"></i> Ví điện tử MoMo
+                </button>
+                
+                <button class="btn btn-outline-info w-100 rounded-3 py-2 d-flex align-items-center fw-bold" onclick="processPayment('vnpay')">
+                    <i class="fas fa-credit-card me-3 fs-5"></i> Cổng VNPay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    let currentSessionId = null; 
+    let currentChatContext = [];
+    const API_URL = 'http://localhost:3000/api';
+let currentUser = null;
+try {
+    const storedData = localStorage.getItem('health_user');
+    // Chỉ đọc nếu có dữ liệu và dữ liệu không bị kẹt chữ "undefined"
+    if (storedData && storedData !== "undefined") {
+        currentUser = JSON.parse(storedData);
+    }
+} catch (e) {
+    console.error("Lỗi bộ nhớ, tự động dọn dẹp...");
+    localStorage.removeItem('health_user');
+}
+window.onload = () => { 
+        checkPaymentReturn(); 
+        enforceBanStatus();
+        updateUI(); 
+        if (typeof initGoogle === 'function') initGoogle(); 
+        const voiceToggle = document.getElementById('voice-toggle-switch');
+    if (voiceToggle) {
+        voiceToggle.checked = localStorage.getItem('health_ai_voice') !== 'false';
+    }
+    };
+    
+// HÀM KIỂM TRA TÀI KHOẢN BỊ KHÓA (Phiên bản mạnh nhất)
+async function enforceBanStatus() {
+    // 1. Tự động moi móc thông tin trong localStorage (bộ nhớ tạm)
+    // Thử các tên key phổ biến mà bạn có thể đã dùng để lưu lúc đăng nhập
+    let userDataStr = localStorage.getItem('health_user') || localStorage.getItem('user') || localStorage.getItem('currentUser');
+    
+    // Nếu không có gì trong bộ nhớ thì thôi
+    if (!userDataStr) return; 
+    
+    // Đổi chuỗi thành Object và lấy Email
+    let userData = JSON.parse(userDataStr);
+    let userEmail = userData.email;
+    
+    console.log("🕵️ Đang kiểm tra trạng thái khóa của Email:", userEmail);
+
+    // Nếu lỡ không có cột email thì chịu
+    if (!userEmail) return;
+
+    try {
+        // 2. Gửi Email lên Server để hỏi
+        const res = await fetch(`http://localhost:3000/api/user/check-status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: userEmail })
+        });
+        
+        if (res.ok) {
+            const data = await res.json();
+            console.log("🛑 Trạng thái từ MySQL trả về là:", data.status);
+            
+            // 3. NẾU BỊ KHÓA -> ĐUỔI CỔ NGAY LẬP TỨC
+            if (data.status === 'banned') {
+                alert("Tài khoản của bạn đã bị khóa! Vui lòng liên hệ hỗ trợ.");
+                
+                localStorage.clear(); // Chiêu cuối: Xóa sạch 100% bộ nhớ của web này
+                sessionStorage.clear(); // Xóa luôn phiên làm việc tạm
+                
+                // Đuổi về trang chủ hoặc trang đăng nhập
+                window.location.replace('index.html'); // Dùng replace để không cho bấm nút Back
+            }
+        }
+    } catch (error) {
+        console.error("Lỗi gọi API kiểm tra ban:", error);
+    }
+}
+    // đọc đường link trả về từ PayOS
+    function checkPaymentReturn() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status');
+        const cancel = urlParams.get('cancel');
+
+        if (status === 'PAID' || status === 'success' || cancel === 'false') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+
+            if (currentUser) {
+                // 1. LẤY GÓI KHÁCH VỪA CHỌN (Nếu không thấy thì mặc định là Pro)
+                const purchasedTier = localStorage.getItem('pending_tier') || 'Pro';
+
+                // 2. Cập nhật vào bộ nhớ máy để đổi giao diện
+                currentUser.tier = purchasedTier; 
+                localStorage.setItem('health_user', JSON.stringify(currentUser));
+                
+                // 3. GỌI API ĐỂ LƯU CHÍNH XÁC GÓI ĐÓ VÀO DATABASE MYSQL
+                fetch(`${API_URL}/user/upgrade`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ 
+                        user_id: currentUser.id, 
+                        tier: purchasedTier // Truyền đúng gói (Pro hoặc Premium)
+                    })
+                }).then(res => {
+                    if(res.ok) console.log(`Đã đồng bộ gói ${purchasedTier} vào Database thành công!`);
+                }).catch(e => console.error("Lỗi đồng bộ DB:", e));
+
+                alert(`🎉 Thanh toán thành công! Chúc mừng bạn đã nâng cấp tài khoản lên gói ${purchasedTier.toUpperCase()}.`);
+                
+                // Dọn dẹp bộ nhớ tạm sau khi dùng xong
+                localStorage.removeItem('pending_tier');
+
+                const setModal = document.getElementById('settingsModal');
+                if (setModal && bootstrap.Modal.getInstance(setModal)) {
+                    bootstrap.Modal.getInstance(setModal).hide();
+                }
+                
+                updateUI(); // Giao diện sẽ tự nhận diện gói Premium để làm mờ nút
+            }
+        } 
+        else if (status === 'CANCELLED' || cancel === 'true') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            localStorage.removeItem('pending_tier'); // Xóa bộ nhớ tạm nếu khách hủy
+            alert("Bạn đã hủy thanh toán đơn hàng.");
+        }
+    }
+    function updateUI() {
+    const authSection = document.getElementById('auth-section');
+    
+    if (currentUser) {
+        const popupName = document.getElementById('popup-name');
+        const popupTier = document.getElementById('user-tier');
+        const tier = currentUser.tier || "Free";
+        if(popupName) popupName.innerText = currentUser.full_name;
+        if(popupTier) popupTier.innerText = tier;
+
+        // KIỂM TRA CẤP ĐỘ: Nếu là Premium thì ẩn nút Nâng cấp, hiện dấu check vàng
+        const isMaxTier = (tier === 'Premium');
+        const upgradeHtml = isMaxTier 
+            ? `<i class="fas fa-check-circle text-warning ms-2" style="font-size: 14px;" title="Cấp độ tối đa"></i>` 
+            : `<span class="badge bg-warning text-dark ms-2 p-1" style="font-size: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onclick="handleUpgradeClick(event)">Nâng cấp</span>`;
+
+        authSection.innerHTML = `
+            <div class="user-chip d-flex align-items-center cursor-pointer" onclick="toggleUserPopup(event)">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="flex-grow-1 overflow-hidden text-start">
+                    <div class="small fw-bold text-truncate">${currentUser.full_name}</div>
+                    <div class="text-muted fw-bold" style="font-size: 9px; text-uppercase;">${tier}</div>
+                </div>
+                ${upgradeHtml}
+            </div>`;
+
+        // ========================================================
+        // 2. ĐOẠN CODE MỚI: TỰ ĐỘNG CẬP NHẬT BẢNG GIÁ TRONG MODAL
+        // ========================================================
+
+        // Đổi tên gói trong tab "Hồ sơ"
+        const displayTier = document.getElementById('display-tier');
+        if (displayTier) displayTier.innerText = tier;
+
+        // Tìm 3 cái nút bấm trong tab "Chung"
+        const freeBtn = document.querySelector('#content-general .col-md-4:nth-child(1) button');
+        const proBtn = document.querySelector('#content-general .col-md-4:nth-child(2) button');
+        const preBtn = document.querySelector('#content-general .col-md-4:nth-child(3) button');
+
+        if (freeBtn && proBtn && preBtn) {
+            // Bước A: Reset tất cả các nút về trạng thái có thể mua
+            freeBtn.className = "btn btn-sm btn-outline-primary w-100 rounded-pill"; freeBtn.innerText = "Chọn gói";
+            proBtn.className = "btn btn-sm btn-primary w-100 rounded-pill shadow-sm"; proBtn.innerText = "Mua ngay";
+            preBtn.className = "btn btn-sm btn-warning w-100 text-white rounded-pill shadow-sm"; preBtn.innerText = "Mua ngay";
+
+            // Bước B: Kiểm tra gói hiện tại và làm mờ (disabled) đúng cái nút đó
+            if (tier === 'Pro') {
+                proBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled";
+                proBtn.innerText = "Đang dùng";
+            } else if (tier === 'Premium') {
+                preBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled";
+                preBtn.innerText = "Đang dùng";
+            } else {
+                freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled";
+                freeBtn.innerText = "Đang dùng";
+            }
+        }
+        // ========================================================
+
+        loadHistory();
+    } else {
+        // CHƯA ĐĂNG NHẬP: Hiện nút đăng nhập
+        authSection.innerHTML = `
+            <div class="user-chip d-flex align-items-center cursor-pointer" data-bs-toggle="modal" data-bs-target="#loginModal">
+                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="text-start">
+                    <div class="small fw-bold">Đăng nhập ngay</div>
+                    <div class="text-muted" style="font-size: 10px;">Lưu lịch sử tư vấn</div>
+                </div>
+            </div>`;
+    }
+}
+
+// Hàm đóng mở Popup
+function toggleUserPopup(event) {
+    event.stopPropagation();
+    const popup = document.getElementById('user-popup');
+    popup.classList.toggle('active');
+}
+
+// Đóng popup khi click ra ngoài
+window.addEventListener('click', function(e) {
+    const popup = document.getElementById('user-popup');
+    if (!popup.contains(e.target)) {
+        popup.classList.remove('active');
+    }
+});
+
+// Các hàm mở Modal tương ứng với menu popup
+function openProfile() {
+    const modalElement = document.getElementById('settingsModal');
+    const modal = new bootstrap.Modal(modalElement);
+    
+    // Kích hoạt nút tab Hồ sơ trước khi hiện modal
+    const tabBtn = new bootstrap.Tab(document.getElementById('tab-profile-btn'));
+    tabBtn.show();
+    
+    prepareProfileData();
+    modal.show();
+    document.getElementById('user-popup').classList.remove('active');
+}
+
+function openSettings() {
+    const modalElement = document.getElementById('settingsModal');
+    const modal = new bootstrap.Modal(modalElement);
+    
+    loadMedicalProfile(); // ĐOẠN MỚI: Tự động tải hồ sơ y tế khi mở cài đặt
+    
+    const tabBtn = new bootstrap.Tab(document.getElementById('tab-general-btn'));
+    tabBtn.show();
+    modal.show();
+    document.getElementById('user-popup').classList.remove('active');
+}
+
+function openCustomization() {
+    const modalElement = document.getElementById('settingsModal');
+    const modal = new bootstrap.Modal(modalElement);
+    
+    // Kích hoạt nút tab Cá nhân hóa
+    const tabBtn = new bootstrap.Tab(document.getElementById('tab-personalize-btn'));
+    tabBtn.show();
+    
+    modal.show();
+    document.getElementById('user-popup').classList.remove('active');
+}
+
+function openHelp() {
+    alert("Hệ thống trợ lý y tế DNC v1.0\nMọi thắc mắc vui lòng liên hệ phòng CNTT!");
+    document.getElementById('user-popup').classList.remove('active');
+}
+
+// Hàm đổ dữ liệu vào form
+function prepareProfileData() {
+    document.getElementById('edit-fullname').value = currentUser.full_name;
+    document.getElementById('edit-email').value = currentUser.email || currentUser.username;
+    document.getElementById('display-tier').innerText = currentUser.tier || "Free Member";
+}
+
+// Hàm xử lý Dark Mode (Cá nhân hóa)
+function toggleDarkMode() {
+    const isDark = document.getElementById('dark-mode-switch').checked;
+    if (isDark) {
+        document.body.style.filter = "invert(1) hue-rotate(180deg)";
+        document.querySelectorAll('img').forEach(img => img.style.filter = "invert(1) hue-rotate(180deg)");
+    } else {
+        document.body.style.filter = "none";
+        document.querySelectorAll('img').forEach(img => img.style.filter = "none");
+    }
+}
+
+// 3. Hàm lưu thông tin cá nhân
+async function saveProfile() {
+    const newName = document.getElementById('edit-fullname').value;
+    try {
+        const res = await fetch(`${API_URL}/user/${currentUser.id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ full_name: newName })
+        });
+        if (res.ok) {
+            currentUser.full_name = newName;
+            localStorage.setItem('health_user', JSON.stringify(currentUser));
+            updateUI(); // Cập nhật lại tên trên sidebar
+            bootstrap.Modal.getInstance(document.getElementById('profileModal')).hide();
+            alert("Đã cập nhật trang cá nhân thành công!");
+        }
+    } catch (e) { alert("Lỗi cập nhật!"); }
+}
+
+    function startNewChat(hint = "") {
+        currentChatContext = []; // Xóa trí nhớ khi bắt đầu chat mới
+        currentSessionId = null; // Xóa mã phiên để tạo mới hoàn toàn
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('chat-screen').style.display = 'flex';
+        document.getElementById('chat-messages').innerHTML = '';
+        appendMsg('bot', `Chào bạn! Mình là AI y tế DNC. ${hint ? `Về **${hint}**, bạn hãy mô tả triệu chứng nhé.` : "Hôm nay bạn thấy thế nào?"}`);
+        document.getElementById('user-input').focus();
+    }
+
+async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    
+    // 1. Kiểm tra điều kiện cơ bản
+    if (!text || !currentUser) {
+        if (!currentUser) alert("Vui lòng đăng nhập để sử dụng AI!");
+        return;
+    }
+
+    // Hiển thị tin nhắn của người dùng
+    appendMsg('user', text);
+    input.value = '';
+    
+    const botId = 'bot-' + Date.now();
+    appendMsg('bot', `<div class="spinner-grow spinner-grow-sm text-primary"></div> AI đang phân tích...`, botId);
+
+    try {
+        // 2. Gọi API kèm theo user_id để Server kiểm tra giới hạn gói cước
+        const res = await fetch(`${API_URL}/diagnose-ai`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ 
+                symptomNames: [text], 
+                chatHistory: currentChatContext,
+                user_id: currentUser.id // Gửi ID để server đếm số lần hỏi
+            })
+        });
+
+        const result = await res.json();
+
+        // ==========================================
+        // 3. KHIÊN BẢO VỆ: KIỂM TRA LỖI TỪ SERVER 
+        // ==========================================
+        if (!res.ok) {
+            // Xử lý khi hết lượt (Lỗi 403)
+            if (res.status === 403 && result.limitReached) {
+                document.getElementById(botId).innerHTML = `
+                    <div class="alert alert-warning border-0 shadow-sm mb-0">
+                        <i class="fas fa-crown me-2 text-warning"></i> 
+                        <strong>Thông báo:</strong> ${result.message}
+                        <button class="btn btn-primary btn-sm d-block mt-2 w-100" onclick="openUpgradeModal()">Nâng cấp lên PRO ngay</button>
+                    </div>`;
+            } else {
+                // Xử lý khi AI bị sập hoặc lỗi 500
+                document.getElementById(botId).innerHTML = `<div class="text-danger">⚠️ Lỗi từ AI: ${result.error || "Hệ thống OpenRouter đang bận"}</div>`;
+            }
+            return; // DỪNG LẠI NGAY TẠI ĐÂY! Không chạy xuống phần lưu lịch sử bên dưới nữa!
+        }
+        // ==========================================
+
+        // 4. HIỂN THỊ KẾT QUẢ CHI TIẾT (Chỉ chạy khi AI trả về thành công)
+        document.getElementById(botId).innerHTML = `
+            <div class="fw-bold text-primary mb-2">Chẩn đoán: ${result.name}</div>
+            
+            <div class="mb-2">
+                <span class="badge ${result.severity === 'Cao' ? 'bg-danger' : 'bg-warning text-dark'}">
+                    Mức độ: ${result.severity || 'Trung bình'}
+                </span>
+            </div>
+
+            <div class="bg-primary bg-opacity-10 p-3 rounded-3 border-start border-4 border-primary small mb-2">
+                <i class="fas fa-lightbulb me-2 text-primary"></i><strong>Lời khuyên:</strong> ${result.advice}
+            </div>
+
+            <div class="bg-success bg-opacity-10 p-3 rounded-3 border-start border-4 border-success small">
+                <i class="fas fa-pills me-2 text-success"></i><strong>Gợi ý hỗ trợ:</strong> ${result.medication || 'Tham khảo ý kiến bác sĩ'}
+            </div>
+        `;
+
+        // 5. LƯU LỊCH SỬ (Gửi kèm các thông tin mới vào DB)
+        await fetch(`${API_URL}/history`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                user_id: currentUser.id,
+                symptoms: text,
+                disease_name: result.name,
+                advice: result.advice,
+                severity: result.severity,    // Lưu mức độ
+                medication: result.medication, // Lưu gợi ý thuốc
+                session_id: currentSessionId 
+            })
+        }).then(r => r.json()).then(data => {
+            currentSessionId = data.session_id;
+            loadHistory();
+        });
+
+    } catch (e) {
+        document.getElementById(botId).innerHTML = `<div class="text-danger">⚠️ Lỗi kết nối Server!</div>`;
+        console.error(e);
+    }
+}
+    async function loadHistory() {
+    if(!currentUser) return;
+    try {
+        const res = await fetch(`${API_URL}/history/${currentUser.id}`);
+        const data = await res.json();
+        const container = document.getElementById('history-render');
+        
+        container.innerHTML = data.map(h => {
+            const dateStr = h.last_time ? new Date(h.last_time).toLocaleDateString() : "Mới";
+            const sessId = h.session_id || "null";
+            const isPinned = h.is_pinned === 1;
+
+            return `
+                <div class="history-item border-bottom pb-2 ${currentSessionId === sessId ? 'active' : ''}">
+                    <div class="flex-grow-1 cursor-pointer" onclick="viewHistoryDetail('${sessId}')">
+                        <div class="fw-bold text-truncate">
+                            <i class="far fa-comments me-2 text-primary"></i>${h.title || "Đoạn chat mới"}
+                            ${isPinned ? '<i class="fas fa-thumbtack text-warning ms-1" style="font-size: 10px;"></i>' : ''}
+                        </div>
+                        <div class="text-muted small">${dateStr}</div>
+                    </div>
+                    
+                    <div class="dropdown">
+                        <button class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li><a class="dropdown-item small" href="javascript:void(0)" onclick="togglePin(event, '${sessId}', ${isPinned})">
+                                <i class="fas fa-thumbtack me-2"></i>${isPinned ? 'Bỏ ghim' : 'Ghim'}
+                            </a></li>
+                            <li><a class="dropdown-item small text-danger" href="javascript:void(0)" onclick="deleteChat(event, '${sessId}')">
+                                <i class="fas fa-trash-alt me-2"></i>Xóa
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>`;
+        }).join('');
+    } catch (err) { console.error("Lỗi:", err); }
+}
+// Hàm này để mở Popup nâng cấp khi nhấn nút trong khung chat
+        // Hàm mở bảng Nâng cấp thông minh (Tự nhận diện gói hiện tại)
+function openUpgradeModal() {
+    const modalElement = document.getElementById('upgradeModal');
+    
+    if (modalElement) {
+        // --- ĐOẠN CODE MỚI: Tự động cập nhật nút bấm theo gói ---
+        if (currentUser) {
+            const tier = currentUser.tier || 'Free';
+            // Tự động làm mờ nút dấu cộng nếu là gói Free
+        const btnUploadMenu = document.getElementById('btn-upload-menu');
+        if (btnUploadMenu) {
+            if (tier === 'Free') {
+                btnUploadMenu.classList.add('disabled', 'opacity-50');
+                btnUploadMenu.setAttribute('title', 'Nâng cấp PRO/PREMIUM để dùng công cụ');
+            } else {
+                btnUploadMenu.classList.remove('disabled', 'opacity-50');
+                btnUploadMenu.setAttribute('title', 'Thêm công cụ');
+            }
+        }
+            // Tìm 3 nút bấm trong bảng Upgrade (Cột 1: Free, Cột 2: Pro, Cột 3: Premium)
+            const freeBtn = document.querySelector('#upgradeModal .col-md-4:nth-child(1) button');
+            const proBtn = document.querySelector('#upgradeModal .col-md-4:nth-child(2) button');
+            const preBtn = document.querySelector('#upgradeModal .col-md-4:nth-child(3) button');
+
+            if (freeBtn && proBtn && preBtn) {
+                // Bước A: Trả lại trạng thái "có thể mua" cho tất cả các nút
+                freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill"; freeBtn.innerText = "Chọn gói";
+                proBtn.className = "btn btn-sm btn-primary w-100 rounded-pill"; proBtn.innerText = "Nâng cấp ngay";
+                preBtn.className = "btn btn-sm btn-warning w-100 text-white rounded-pill"; preBtn.innerText = "Chọn Premium";
+
+                // Bước B: Kiểm tra gói hiện tại và làm mờ các nút không phù hợp
+                if (tier === 'Premium') {
+                    preBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; preBtn.innerText = "Gói hiện tại";
+                    proBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; proBtn.innerText = "Đã vượt qua";
+                    freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; freeBtn.innerText = "Đã vượt qua";
+                } else if (tier === 'Pro') {
+                    proBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; proBtn.innerText = "Gói hiện tại";
+                    freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; freeBtn.innerText = "Đã vượt qua";
+                } else {
+                    freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; freeBtn.innerText = "Gói hiện tại";
+                }
+            }
+        }
+        // ---------------------------------------------------------
+
+        // Hiển thị Modal
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } else {
+        console.error("Không tìm thấy HTML của upgradeModal!");
+        alert("Lỗi: Bạn chưa dán đoạn mã HTML của bảng nâng cấp vào file app.html.");
+    }
+}
+// Sửa hàm togglePin có thêm 'event' để ngăn lỗi click chồng lấn
+async function togglePin(event, sessionId, currentStatus) {
+    if (event) event.stopPropagation(); // QUAN TRỌNG: Ngăn không cho nhảy vào viewHistoryDetail
+    
+    await fetch(`${API_URL}/history/pin/${sessionId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ is_pinned: currentStatus ? 0 : 1 })
+    });
+    loadHistory(); // Tải lại danh sách để thấy mục ghim nhảy lên đầu
+}
+
+async function deleteChat(event, sessionId) {
+    if (event) event.stopPropagation();
+    
+    if(confirm("Bạn có chắc muốn xóa vĩnh viễn đoạn hội thoại này?")) {
+        await fetch(`${API_URL}/history/session/${sessionId}`, { method: 'DELETE' });
+        if(currentSessionId === sessionId) startNewChat();
+        loadHistory();
+    }
+}
+
+// HÀM MỚI: Xử lý khi bấm nút Nâng cấp ở góc dưới
+function handleUpgradeClick(event) {
+    event.stopPropagation(); // Cực kỳ quan trọng: Ngăn không cho menu User (Cài đặt/Đăng xuất) mở lên
+    openUpgradeModal();      // Gọi hàm mở bảng giá đã có sẵn của bạn
+}
+async function viewHistoryDetail(sessionId) {
+    try {
+        if (!sessionId || sessionId === 'null') return;
+        currentSessionId = sessionId; 
+
+        const res = await fetch(`${API_URL}/history/session/${sessionId}`);
+        if (!res.ok) throw new Error("404"); 
+        
+        const messages = await res.json();
+
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('chat-screen').style.display = 'flex';
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.innerHTML = '';
+
+        messages.forEach(m => {
+            // ==========================================
+            // 1. NẠP VÀO BỘ NHỚ CHO AI (Tính năng Trí nhớ)
+            // Lưu ý: Để nhẹ máy và tiết kiệm dung lượng, mình chỉ cho AI nhớ "chữ" của các câu trước, 
+            // không nhét lại base64 ảnh cũ vào não nó để tránh quá tải Server.
+            // ==========================================
+            currentChatContext.push({ role: "user", content: m.symptoms });
+            currentChatContext.push({ role: "assistant", content: JSON.stringify({
+                name: m.disease_name, severity: m.severity, advice: m.advice, medication: m.medication
+            })});
+
+            // ==========================================
+            // 2. VẼ GIAO DIỆN CÓ CẢ ẢNH (Phần code bạn vừa gửi)
+            // ==========================================
+            let userHtml = m.symptoms;
+            if (m.image_data) {
+                userHtml = `<img src="${m.image_data}" style="max-width: 100%; max-height: 200px; border-radius: 12px; margin-bottom: 8px; display: block;">` + userHtml;
+            }
+            appendMsg('user', userHtml);
+            
+            // 3. Render lại câu trả lời của AI
+            appendMsg('bot', `
+                <div class="d-flex flex-column">
+                    ${m.disease_name && m.disease_name.toLowerCase() !== 'không' ? `
+                    <div class="mb-2">
+                        <span class="badge rounded-pill bg-light text-primary border border-primary-subtle px-2 py-1 shadow-sm" style="font-size: 11px;">
+                            <i class="fas fa-notes-medical me-1"></i>${m.disease_name}
+                        </span>
+                        <span class="badge rounded-pill ${m.severity === 'Cao' ? 'bg-danger' : 'bg-warning text-dark'} px-2 py-1 ms-1 shadow-sm" style="font-size: 11px;">
+                            ${m.severity || 'Trung bình'}
+                        </span>
+                    </div>` : ''}
+                    
+                    <div class="text-dark mb-1" style="white-space: pre-line; line-height: 1.6; font-size: 0.95rem;">
+                        ${m.advice}
+                    </div>
+
+                    ${m.medication && m.medication.toLowerCase() !== 'không' && m.medication.trim() !== '' ? `
+                    <div class="mt-2 p-2 bg-success bg-opacity-10 rounded-3 border-start border-3 border-success small">
+                        <i class="fas fa-pills me-2 text-success"></i><span class="text-success fw-bold">Gợi ý nhỏ:</span> ${m.medication}
+                    </div>` : ''}
+                    
+                    ${hospitalBtnHtml}
+                </div>
+            `);
+        });
+        loadHistory(); 
+    } catch (e) {
+        alert("Không thể tải đoạn hội thoại! Hãy kiểm tra lại Server.");
+    }
+}
+
+    function appendMsg(sender, html, id = null) {
+        const div = document.createElement('div');
+        div.className = `msg ${sender} animate__animated animate__fadeInUp`;
+        if(id) div.id = id; div.innerHTML = html;
+        document.getElementById('chat-messages').appendChild(div);
+        document.getElementById('chat-messages').scrollTop = 99999;
+    }
+
+    function logout() { localStorage.removeItem('health_user'); location.reload(); }
+function upgradeTier(newTier) {
+    const prices = { 'Pro': 9000, 'Premium': 19000 };
+    pendingTierToBuy = newTier;
+    
+    // Cập nhật chữ trên bảng chọn
+    document.getElementById('pay-tier-display').innerText = `Gói ${newTier.toUpperCase()} - ${prices[newTier].toLocaleString()}đ`;
+
+    // Ẩn bảng Nâng cấp / Cài đặt nếu đang mở
+    ['upgradeModal', 'settingsModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            const inst = bootstrap.Modal.getInstance(el);
+            if (inst) inst.hide();
+        }
+    });
+
+    // Mở bảng Chọn cổng thanh toán
+    new bootstrap.Modal(document.getElementById('paymentMethodModal')).show();
+}
+
+// 2. Hàm gọi API sau khi khách đã chọn MoMo/VNPay/PayOS
+async function processPayment(method) {
+    const prices = { 'Pro': 9000, 'Premium': 19000 };
+    localStorage.setItem('pending_tier', pendingTierToBuy);
+    
+    try {
+        // Vẫn gọi vào API cũ, nhưng gửi thêm biến 'method'
+        const res = await fetch(`${API_URL}/payment/create-link`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ 
+                user_id: currentUser.id, 
+                tier: pendingTierToBuy,
+                amount: prices[pendingTierToBuy],
+                method: method // 'payos', 'momo', hoặc 'vnpay'
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.checkoutUrl) {
+            window.location.href = data.checkoutUrl; // Chuyển hướng sang cổng thanh toán
+        } else {
+            alert("Lỗi tạo đơn hàng: " + (data.error || "Không rõ nguyên nhân"));
+        }
+    } catch (e) {
+        console.error("Lỗi:", e);
+        alert("Không thể kết nối với cổng thanh toán!");
+    }
+}
+
+
+// 2. HÀM CHỌN ẢNH (Chỉ hiển thị Preview, KHÔNG gửi ngay)
+async function uploadImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!currentUser) { alert("Vui lòng đăng nhập!"); event.target.value = ''; return; }
+    const tier = currentUser.tier || 'Free';
+    if (tier === 'Free') { openUpgradeModal(); event.target.value = ''; return; }
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = function () {
+        pendingImageData = reader.result;
+        document.getElementById('image-preview-img').src = pendingImageData;
+        document.getElementById('image-preview-container').classList.remove('d-none');
+    };
+}
+
+// 3. HÀM GỬI TIN NHẮN (Gửi cả Chữ + Ảnh cùng lúc)
+async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    
+    // Nếu không có chữ VÀ không có ảnh thì không làm gì cả
+    if (!text && !pendingImageData) return;
+    if (!currentUser) { alert("Vui lòng đăng nhập để sử dụng AI!"); return; }
+
+    // Hiển thị tin nhắn người dùng lên khung chat
+    let userMsgHtml = text ? `<div>${text}</div>` : '';
+    if (pendingImageData) {
+        userMsgHtml = `<img src="${pendingImageData}" style="max-width: 100%; max-height: 200px; border-radius: 12px; margin-bottom: 8px; display: block;">` + userMsgHtml;
+    }
+    appendMsg('user', userMsgHtml);
+    
+    // Nạp trí nhớ (Context)
+    const currentText = text || "Phân tích hình ảnh y tế";
+    currentChatContext.push({ role: "user", content: currentText });
+
+    input.value = '';
+    const currentImageData = pendingImageData; 
+    removePreview(); 
+    
+    const botId = 'bot-' + Date.now();
+    appendMsg('bot', `<div class="spinner-grow spinner-grow-sm text-primary"></div> AI đang phân tích...`, botId);
+
+    try {
+        const res = await fetch(`${API_URL}/diagnose-ai`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ 
+                chatHistory: currentChatContext, // Gửi trí nhớ
+                user_id: currentUser.id,
+                image_data: currentImageData,
+                medical_profile: currentUser.medical_profile // Gửi hồ sơ bệnh án
+            })
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            if (res.status === 403 && result.limitReached) {
+                document.getElementById(botId).innerHTML = `
+                    <div class="alert alert-warning border-0 shadow-sm mb-0">
+                        <i class="fas fa-crown me-2 text-warning"></i> 
+                        <strong>Thông báo:</strong> ${result.message}
+                        <button class="btn btn-primary btn-sm d-block mt-2 w-100" onclick="openUpgradeModal()">Nâng cấp ngay</button>
+                    </div>`;
+            } else {
+                document.getElementById(botId).innerHTML = `<div class="text-danger">⚠️ Lỗi: ${result.error || "AI bận"}</div>`;
+            }
+            return; 
+        }
+
+        // Lưu câu trả lời của AI vào trí nhớ
+        currentChatContext.push({ role: "assistant", content: JSON.stringify(result) });
+
+        // Tạo nút Google Maps nếu bệnh nặng HOẶC AI khuyên đi khám
+        let hospitalBtnHtml = '';
+        const adviceText = (result.advice || "").toLowerCase();
+        if (result.severity === 'Cao' || adviceText.includes('bệnh viện') || adviceText.includes('cơ sở y tế') || adviceText.includes('đi khám')) {
+            hospitalBtnHtml = `
+                <div class="mt-3 text-end">
+                    <button class="btn btn-outline-danger btn-sm rounded-pill shadow-sm px-3" onclick="findNearbyHospitals()">
+                        <i class="fas fa-map-marker-alt me-2"></i>Tìm bệnh viện gần nhất
+                    </button>
+                </div>
+            `;
+        }
+
+        // Hiện kết quả AI chẩn đoán
+        document.getElementById(botId).innerHTML = `
+        
+            <div class="fw-bold text-primary mb-2">Chẩn đoán: ${result.name}</div>
+            <div class="mb-2"><span class="badge ${result.severity === 'Cao' ? 'bg-danger' : 'bg-warning text-dark'}">Mức độ: ${result.severity || 'Trung bình'}</span></div>
+            <div class="bg-primary bg-opacity-10 p-3 rounded-3 border-start border-4 border-primary small mb-2">
+                <i class="fas fa-lightbulb me-2 text-primary"></i><strong>Lời khuyên:</strong> ${result.advice}
+            </div>
+            <div class="bg-success bg-opacity-10 p-3 rounded-3 border-start border-4 border-success small">
+                <i class="fas fa-pills me-2 text-success"></i><strong>Gợi ý hỗ trợ:</strong> ${result.medication || 'Tham khảo ý kiến bác sĩ'}
+            </div>
+            ${hospitalBtnHtml}
+        `;
+
+        // Cho AI đọc lên kết quả
+        speakAIResponse(`Chẩn đoán: ${result.name}. Lời khuyên cho bạn: ${result.advice}`);
+        // Lưu lịch sử
+        await fetch(`${API_URL}/history`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                user_id: currentUser.id,
+                symptoms: currentText,
+                disease_name: result.name, advice: result.advice, severity: result.severity, medication: result.medication,
+                session_id: currentSessionId,
+                image_data: currentImageData 
+            })
+        }).then(r => r.json()).then(data => { currentSessionId = data.session_id; loadHistory(); });
+
+    } catch (e) { document.getElementById(botId).innerHTML = `<div class="text-danger">⚠️ Lỗi kết nối Server!</div>`; }
+}
+
+async function loadHistory() {
+    if(!currentUser) return;
+    try {
+        const res = await fetch(`${API_URL}/history/${currentUser.id}`);
+        const data = await res.json();
+        const container = document.getElementById('history-render');
+        
+        // Tách làm 2 mảng: Đã ghim và Chưa ghim
+        const pinned = data.filter(h => h.is_pinned === 1);
+        const unpinned = data.filter(h => h.is_pinned !== 1);
+        let html = '';
+
+        if (pinned.length > 0) {
+            html += `<div class="text-muted small fw-bold mb-2 mt-2" style="font-size: 10px; padding-left: 10px;"><i class="fas fa-thumbtack me-1 text-warning"></i> ĐÃ GHIM</div>`;
+            html += pinned.map(h => renderHistoryItem(h)).join('');
+        }
+        if (unpinned.length > 0) {
+            html += `<div class="text-muted small fw-bold mb-2 mt-3" style="font-size: 10px; padding-left: 10px;"><i class="fas fa-clock me-1"></i> GẦN ĐÂY</div>`;
+            html += unpinned.map(h => renderHistoryItem(h)).join('');
+        }
+        container.innerHTML = html;
+    } catch (err) { console.error("Lỗi:", err); }
+}
+
+function renderHistoryItem(h) {
+    const dateStr = h.last_time ? new Date(h.last_time).toLocaleDateString() : "Mới";
+    const sessId = h.session_id || "null";
+    const isPinned = h.is_pinned === 1;
+    const titleEscaped = (h.title || "Đoạn chat mới").replace(/'/g, "\\'"); 
+
+    return `
+        <div class="history-item border-bottom pb-2 ${currentSessionId === sessId ? 'active' : ''}">
+            <div class="flex-grow-1 cursor-pointer" onclick="viewHistoryDetail('${sessId}')">
+                <div class="fw-bold text-truncate">
+                    <i class="far fa-comments me-2 text-primary"></i>${h.title || "Đoạn chat mới"}
+                </div>
+                <div class="text-muted small">${dateStr}</div>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                    <li><a class="dropdown-item small" href="javascript:void(0)" onclick="togglePin(event, '${sessId}', ${isPinned})"><i class="fas fa-thumbtack me-2"></i>${isPinned ? 'Bỏ ghim' : 'Ghim'}</a></li>
+                    <li><a class="dropdown-item small" href="javascript:void(0)" onclick="renameChat(event, '${sessId}', '${titleEscaped}')"><i class="fas fa-edit me-2"></i>Đổi tên</a></li>
+                    <li><a class="dropdown-item small text-danger" href="javascript:void(0)" onclick="deleteChat(event, '${sessId}')"><i class="fas fa-trash-alt me-2"></i>Xóa</a></li>
+                </ul>
+            </div>
+        </div>`;
+}
+
+async function renameChat(event, sessionId, currentTitle) {
+    if (event) event.stopPropagation(); 
+    const newTitle = prompt("Nhập tên mới cho đoạn chat này:", currentTitle);
+    if (newTitle && newTitle.trim() !== "" && newTitle !== currentTitle) {
+        try {
+            await fetch(`${API_URL}/history/rename/${sessionId}`, {
+                method: 'PUT', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ new_title: newTitle.trim() })
+            });
+            loadHistory(); 
+        } catch(e) { alert("Lỗi khi đổi tên!"); }
+    }
+}
+
+function openUpgradeModal() {
+    const modalElement = document.getElementById('upgradeModal');
+    if (modalElement) {
+        if (currentUser) {
+            const tier = currentUser.tier || 'Free';
+            const btnUploadMenu = document.getElementById('btn-upload-menu');
+            if (btnUploadMenu) {
+                if (tier === 'Free') {
+                    btnUploadMenu.classList.add('disabled', 'opacity-50');
+                    btnUploadMenu.setAttribute('title', 'Nâng cấp PRO/PREMIUM để dùng công cụ');
+                } else {
+                    btnUploadMenu.classList.remove('disabled', 'opacity-50');
+                    btnUploadMenu.setAttribute('title', 'Thêm công cụ');
+                }
+            }
+            const freeBtn = document.querySelector('#upgradeModal .col-md-4:nth-child(1) button');
+            const proBtn = document.querySelector('#upgradeModal .col-md-4:nth-child(2) button');
+            const preBtn = document.querySelector('#upgradeModal .col-md-4:nth-child(3) button');
+
+            if (freeBtn && proBtn && preBtn) {
+                freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill"; freeBtn.innerText = "Chọn gói";
+                proBtn.className = "btn btn-sm btn-primary w-100 rounded-pill"; proBtn.innerText = "Nâng cấp ngay";
+                preBtn.className = "btn btn-sm btn-warning w-100 text-white rounded-pill"; preBtn.innerText = "Chọn Premium";
+
+                if (tier === 'Premium') {
+                    preBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; preBtn.innerText = "Gói hiện tại";
+                    proBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; proBtn.innerText = "Đã vượt qua";
+                    freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; freeBtn.innerText = "Đã vượt qua";
+                } else if (tier === 'Pro') {
+                    proBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; proBtn.innerText = "Gói hiện tại";
+                    freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; freeBtn.innerText = "Đã vượt qua";
+                } else {
+                    freeBtn.className = "btn btn-sm btn-outline-secondary w-100 rounded-pill disabled"; freeBtn.innerText = "Gói hiện tại";
+                }
+            }
+        }
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+}
+
+async function togglePin(event, sessionId, currentStatus) {
+    if (event) event.stopPropagation(); 
+    await fetch(`${API_URL}/history/pin/${sessionId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ is_pinned: currentStatus ? 0 : 1 })
+    });
+    loadHistory(); 
+}
+
+async function deleteChat(event, sessionId) {
+    if (event) event.stopPropagation();
+    if(confirm("Bạn có chắc muốn xóa vĩnh viễn đoạn hội thoại này?")) {
+        await fetch(`${API_URL}/history/session/${sessionId}`, { method: 'DELETE' });
+        if(currentSessionId === sessionId) startNewChat();
+        loadHistory();
+    }
+}
+
+// Xóa sạch toàn bộ lịch sử
+async function clearAllHistory() {
+    if(!currentUser) return;
+    if(!confirm("CẢNH BÁO: Bạn có chắc muốn xóa TOÀN BỘ lịch sử tư vấn? Hành động này không thể hoàn tác!")) return;
+    
+    try {
+        await fetch(`${API_URL}/history/all/${currentUser.id}`, { method: 'DELETE' });
+        document.getElementById('history-render').innerHTML = ''; // Xóa thanh bên trái
+        document.getElementById('chat-messages').innerHTML = ''; // Xóa khung chat
+        currentSessionId = null;
+        alert("Đã xóa sạch dữ liệu thành công!");
+    } catch(e) { alert("Lỗi khi xóa lịch sử"); }
+}
+
+function handleUpgradeClick(event) {
+    event.stopPropagation(); 
+    openUpgradeModal();     
+}
+
+async function viewHistoryDetail(sessionId) {
+    try {
+        if (!sessionId || sessionId === 'null') return;
+        currentSessionId = sessionId; 
+
+        const res = await fetch(`${API_URL}/history/session/${sessionId}`);
+        if (!res.ok) throw new Error("404"); 
+        
+        const messages = await res.json();
+
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('chat-screen').style.display = 'flex';
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.innerHTML = '';
+        currentChatContext = [];
+
+        messages.forEach(m => {
+            currentChatContext.push({ role: "user", content: m.symptoms });
+            currentChatContext.push({ role: "assistant", content: JSON.stringify({
+                name: m.disease_name, severity: m.severity, advice: m.advice, medication: m.medication
+            })});
+
+            let userHtml = m.symptoms;
+            if (m.image_data) {
+                userHtml = `<img src="${m.image_data}" style="max-width: 100%; max-height: 200px; border-radius: 12px; margin-bottom: 8px; display: block;">` + userHtml;
+            }
+            appendMsg('user', userHtml);
+            
+            // Tạo nút Google Maps nếu bệnh nặng HOẶC AI khuyên đi khám
+            let hospitalBtnHtml = '';
+            const adviceText = (m.advice || "").toLowerCase();
+            if (m.severity === 'Cao' || adviceText.includes('bệnh viện') || adviceText.includes('cơ sở y tế') || adviceText.includes('đi khám')) {
+                hospitalBtnHtml = `
+                    <div class="mt-3 text-end">
+                        <button class="btn btn-outline-danger btn-sm rounded-pill shadow-sm px-3" onclick="findNearbyHospitals()">
+                            <i class="fas fa-map-marker-alt me-2"></i>Tìm bệnh viện gần nhất
+                        </button>
+                    </div>
+                `;
+            }
+
+            appendMsg('bot', `
+                <div class="fw-bold text-primary mb-2">Chẩn đoán: ${m.disease_name}</div>
+                <div class="mb-2">
+                    <span class="badge ${m.severity === 'Cao' ? 'bg-danger' : 'bg-warning text-dark'}">
+                        Mức độ: ${m.severity || 'Trung bình'}
+                    </span>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded-3 border-start border-4 border-primary small mb-2">
+                    <i class="fas fa-lightbulb me-2 text-primary"></i><strong>Lời khuyên:</strong> ${m.advice}
+                </div>
+                <div class="bg-success bg-opacity-10 p-3 rounded-3 border-start border-4 border-success small">
+                    <i class="fas fa-pills me-2 text-success"></i><strong>Gợi ý hỗ trợ:</strong> ${m.medication || 'Tham khảo ý kiến bác sĩ'}
+                </div>
+                ${hospitalBtnHtml}
+            `);
+        });
+        loadHistory(); 
+    } catch (e) {
+        alert("Không thể tải đoạn hội thoại! Hãy kiểm tra lại Server.");
+    }
+}
+
+    function appendMsg(sender, html, id = null) {
+        const div = document.createElement('div');
+        div.className = `msg ${sender} animate__animated animate__fadeInUp`;
+        if(id) div.id = id; div.innerHTML = html;
+        document.getElementById('chat-messages').appendChild(div);
+        document.getElementById('chat-messages').scrollTop = 99999;
+    }
+
+    function logout() { localStorage.removeItem('health_user'); location.reload(); }
+
+async function upgradeTier(newTier) {
+    const prices = { 'Pro': 9000, 'Premium': 19000 };
+    if (!confirm(`Bạn muốn nâng cấp lên gói ${newTier.toUpperCase()} với giá ${prices[newTier].toLocaleString()}đ?`)) return;
+    localStorage.setItem('pending_tier', newTier);
+    try {
+        const res = await fetch(`${API_URL}/payment/create-link`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ 
+                user_id: currentUser.id, 
+                tier: newTier,
+                amount: prices[newTier]
+            })
+        });
+        const data = await res.json();
+        if (data.checkoutUrl) {
+            window.location.href = data.checkoutUrl;
+        } else {
+            alert("Lỗi tạo đơn hàng: " + data.error);
+        }
+    } catch (e) {
+        console.error("Lỗi:", e);
+        alert("Không thể kết nối với cổng thanh toán!");
+    }
+}
+
+let pendingImageData = null;
+
+function removePreview() {
+    pendingImageData = null;
+    document.getElementById('image-preview-container').classList.add('d-none');
+    document.getElementById('image-upload').value = '';
+}
+
+async function uploadImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!currentUser) { alert("Vui lòng đăng nhập!"); event.target.value = ''; return; }
+    const tier = currentUser.tier || 'Free';
+    if (tier === 'Free') { openUpgradeModal(); event.target.value = ''; return; }
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = function () {
+        pendingImageData = reader.result;
+        document.getElementById('image-preview-img').src = pendingImageData;
+        document.getElementById('image-preview-container').classList.remove('d-none');
+    };
+}
+
+async function loadMedicalProfile() {
+    if (!currentUser) return;
+    try {
+        const res = await fetch(`${API_URL}/medical-profile/${currentUser.id}`);
+        const data = await res.json();
+        if (data) {
+            document.getElementById('med-blood').value = data.blood_type || '';
+            document.getElementById('med-height').value = data.height || '';
+            document.getElementById('med-weight').value = data.weight || '';
+            document.getElementById('med-allergies').value = data.allergies || '';
+            document.getElementById('med-history').value = data.medical_history || '';
+            currentUser.medical_profile = data;
+        }
+    } catch (e) { console.error("Lỗi tải hồ sơ y tế:", e); }
+}
+
+async function saveMedicalProfile() {
+    const profileData = {
+        user_id: currentUser.id,
+        blood_type: document.getElementById('med-blood').value,
+        height: document.getElementById('med-height').value,
+        weight: document.getElementById('med-weight').value,
+        allergies: document.getElementById('med-allergies').value,
+        medical_history: document.getElementById('med-history').value
+    };
+    try {
+        const res = await fetch(`${API_URL}/medical-profile`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(profileData)
+        });
+        if (res.ok) {
+            alert("✅ Đã cập nhật hồ sơ bệnh án thành công!");
+            currentUser.medical_profile = profileData; 
+            const modalElement = document.getElementById('settingsModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+            if (modalInstance) {
+                modalInstance.hide(); 
+            } else {
+                document.querySelector('#settingsModal .btn-close').click(); 
+            }
+        }
+    } catch (e) { 
+        alert("Lỗi khi lưu hồ sơ!"); 
+    }
+}
+
+function findNearbyHospitals() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                window.open(`https://www.google.com/maps/search/bệnh+viện/@${lat},${lng},14z`, '_blank');
+            },
+            (error) => {
+                window.open('https://www.google.com/maps/search/bệnh+viện', '_blank');
+            }
+        );
+    } else {
+        alert("Trình duyệt của bạn không hỗ trợ định vị GPS.");
+    }
+}
+// ==========================================
+// TÍNH NĂNG: TRỢ LÝ GIỌNG NÓI (VOICE ASSISTANT)
+// ==========================================
+function startVoiceRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Vui lòng dùng Google Chrome!");
+        return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'vi-VN'; // Chuẩn giọng tiếng Việt
+    
+    const micBtn = document.getElementById('btn-mic');
+    // Hiệu ứng micro đổi màu đỏ nhấp nháy khi đang nghe
+    micBtn.classList.replace('btn-light', 'btn-danger');
+    micBtn.classList.replace('text-secondary', 'text-white');
+    micBtn.innerHTML = '<i class="fas fa-microphone-alt animate__animated animate__pulse animate__infinite"></i>';
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        const text = event.results[0][0].transcript;
+        document.getElementById('user-input').value = text;
+    };
+
+    recognition.onend = function() {
+        // Trả lại nút micro bình thường
+        micBtn.classList.replace('btn-danger', 'btn-light');
+        micBtn.classList.replace('text-white', 'text-secondary');
+        micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    };
+}
+
+// 1. Hàm lưu trạng thái Bật/Tắt của người dùng vào bộ nhớ máy
+function toggleVoiceSetting() {
+    const isVoiceEnabled = document.getElementById('voice-toggle-switch').checked;
+    localStorage.setItem('health_ai_voice', isVoiceEnabled); // Lưu lại lựa chọn
+    
+    // Nếu vừa gạt tắt mà AI đang nói dở thì bắt im lặng ngay
+    if (!isVoiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+// 2. Cập nhật lại hàm đọc văn bản (Kiểm tra xem có đang bị tắt không)
+function speakAIResponse(text) {
+    // Kiểm tra bộ nhớ xem người dùng có đang tắt giọng nói không (mặc định là bật)
+    const isVoiceEnabled = localStorage.getItem('health_ai_voice') !== 'false';
+    
+    // Nếu đang tắt thì thoát hàm, không cho đọc
+    if (!isVoiceEnabled) return; 
+
+    // Nếu đang bật thì tiến hành đọc
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); 
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'vi-VN';
+        utterance.rate = 1.05; 
+        window.speechSynthesis.speak(utterance);
+    }
+}
+// ==========================================
+// TÍNH NĂNG: DASHBOARD PHÂN TÍCH BMI
+// ==========================================
+function calculateAndShowBMI() {
+    const h = parseFloat(document.getElementById('med-height').value);
+    const w = parseFloat(document.getElementById('med-weight').value);
+    const container = document.getElementById('bmi-display-container');
+    const card = document.getElementById('bmi-card');
+    const valEl = document.getElementById('bmi-value');
+    const statEl = document.getElementById('bmi-status');
+    const advEl = document.getElementById('bmi-advice');
+
+    if (h > 0 && w > 0) {
+        const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
+        valEl.innerText = bmi;
+        container.style.display = 'block';
+
+        // Đánh giá theo chuẩn WHO và thay đổi màu sắc giao diện
+        card.className = "p-3 rounded-3 border-start border-4 shadow-sm bg-opacity-10 ";
+        if (bmi < 18.5) {
+            card.classList.add("border-warning", "bg-warning");
+            statEl.className = "badge bg-warning text-dark px-3 py-2";
+            statEl.innerText = "THIẾU CÂN"; advEl.innerText = "Cần bổ sung thêm đạm và vitamin";
+        } else if (bmi >= 18.5 && bmi < 24.9) {
+            card.classList.add("border-success", "bg-success");
+            statEl.className = "badge bg-success px-3 py-2";
+            statEl.innerText = "BÌNH THƯỜNG"; advEl.innerText = "Tuyệt vời! Hãy duy trì vóc dáng này";
+        } else if (bmi >= 25 && bmi < 29.9) {
+            card.classList.add("border-warning", "bg-warning");
+            statEl.className = "badge bg-warning text-dark px-3 py-2";
+            statEl.innerText = "THỪA CÂN"; advEl.innerText = "Cần giảm tinh bột, tăng cường vận động";
+        } else {
+            card.classList.add("border-danger", "bg-danger");
+            statEl.className = "badge bg-danger px-3 py-2";
+            statEl.innerText = "BÉO PHÌ"; advEl.innerText = "Báo động: Nguy cơ cao về tim mạch & tiểu đường";
+        }
+    } else {
+        container.style.display = 'none';
+    }
+}
+
+// Bắt sự kiện: Cứ hễ người dùng gõ số vào là tự động tính toán luôn
+document.getElementById('med-height').addEventListener('input', calculateAndShowBMI);
+document.getElementById('med-weight').addEventListener('input', calculateAndShowBMI);
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('PWA đã kích hoạt thành công!', reg.scope))
+        .catch(err => console.error('Lỗi kích hoạt PWA:', err));
+    });
+  }
+</script>
+</body>
+</html>

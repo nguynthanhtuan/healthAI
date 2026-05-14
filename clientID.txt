@@ -1,0 +1,8 @@
+
+//gg
+748256481735-t7a8otm2olpeh9b1jmsnfsqrdhsp3aed.apps.googleusercontent.com
+
+//fb
+1970908227147658
+
+http://localhost:5500/app.html
